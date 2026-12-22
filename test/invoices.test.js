@@ -1,0 +1,17 @@
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const request = require('supertest');
+const app = require('../src/app');
+
+const ALICE = 'Bearer token-alice';
+
+test('GET /invoices/:id returns the invoice to its owner', async () => {
+  const res = await request(app).get('/invoices/i1').set('Authorization', ALICE);
+  assert.equal(res.status, 200);
+  assert.equal(res.body.id, 'i1');
+});
+
+test('GET /invoices/:id returns 403 for another user\'s invoice', async () => {
+  const res = await request(app).get('/invoices/i2').set('Authorization', ALICE);
+  assert.equal(res.status, 403);
+});
